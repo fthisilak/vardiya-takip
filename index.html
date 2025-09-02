@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vardiya Takip Sistemi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .vardiya-selector {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+        
+        .vardiya-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .vardiya-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .vardiya-btn:not(.active) {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .info-card h3 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .info-card .value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .mola-status {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .mola-status.active {
+            display: block;
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-section label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 24px;
+            text-align: center;
+            box-sizing: border-box;
+            font-weight: bold;
+        }
+        
+        input[type="number"]:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        
+        .result-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .current-time {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #666;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            height: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: all 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            position: relative;
+        }
+        
+        .status {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 25px 0;
+        }
+        
+        .status.ahead { color: #4CAF50; }
+        .status.behind { color: #f44336; }
+        .status.ontrack { color: #2196F3; }
+        
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .detail-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .detail-item h4 {
+            margin: 0 0 8px 0;
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .detail-item .detail-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .detail-item.wide {
+            grid-column: span 2;
+        }
+        
+        .tempo-alert {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .tempo-alert.high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .durus-alert {
+            background: #e7f3ff;
+            color: #0066cc;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .durus-alert.show {
+            display: block;
+        }
+        
+        .durus-alert.critical {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .durus-alert.behind {
+            background: #fff3e0;
+            color: #e65100;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏭 Vardiya Takip Sistemi</h1>
+        
+        <div class="vardiya-selector">
+            <button class="vardiya-btn" onclick="setVardiya(1)">08:00-16:00</button>
+            <button class="vardiya-btn" onclick="setVardiya(2)">16:00-24:00</button>
+            <button class="vardiya-btn" onclick="setVardiya(3)">24:00-08:00</button>
+        </div>
+        
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>NET ÇALIŞMA</h3>
+                <div class="value">430 dk</div>
+            </div>
+            <div class="info-card">
+                <h3>HEDEF ÜRETIM</h3>
+                <div class="value">2000 adet</div>
+            </div>
+            <div class="info-card">
+                <h3>TEMPO</h3>
+                <div class="value">4.65/dk</div>
+            </div>
+        </div>
+        
+        <div id="molaStatus" class="mola-status">
+            🔄 MOLA ZAMANI
+        </div>
+        
+        <div class="input-section">
+            <label for="uretilen">Üretilen Adet:</label>
+            <input type="number" id="uretilen" placeholder="0" oninput="hesapla()">
+        </div>
+        
+        <div class="result-section">
+            <div class="current-time" id="currentTime"></div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar">0%</div>
+            </div>
+            
+            <div class="status" id="status">Veri Giriniz</div>
+            
+            <div id="tempoAlert" class="tempo-alert" style="display: none;"></div>
+            <div id="durusAlert" class="durus-alert"></div>
+            
+            <div class="details">
+                <div class="detail-item">
+                    <h4>Olması Gereken</h4>
+                    <div class="detail-value" id="olmasi">0</div>
+                </div>
+                <div class="detail-item">
+                    <h4>Fark</h4>
+                    <div class="detail-value" id="fark">0</div>
+                </div>
+                <div class="detail-item">
+                    <h4>Kalan Net Süre</h4>
+                    <div class="detail-value" id="kalanSure">430 dk</div>
+                </div>
+                <div class="detail-item">
+                    <h4>Gerekli Tempo</h4>
+                    <div class="detail-value" id="gerekliTempo">4.65/dk</div>
+                </div>
+                <div class="detail-item wide" id="durusSuresi" style="display: none;">
+                    <h4 id="durusBaslik">⏸️ Duruş Bilgisi</h4>
+                    <div class="detail-value" id="durusValue">0 dk</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let secilenVardiya = 1;
+        const hedefTempo = 2000;
+        const netCalisma = 430; // dakika
+        const tempoPerDakika = hedefTempo / netCalisma; // 4.65 adet/dakika
+        
+        // Mola saatleri - her vardiya için 10+10+30=50 dakika mola
+        const molaSaatleri = {
+            1: [ // 08:00-16:00
+                { baslangic: [10, 0], bitis: [10, 10], tip: 'Çay Molası' },
+                { baslangic: [12, 0], bitis: [12, 30], tip: 'Yemek Molası' },
+                { baslangic: [14, 30], bitis: [14, 40], tip: 'Çay Molası' }
+            ],
+            2: [ // 16:00-24:00
+                { baslangic: [18, 0], bitis: [18, 10], tip: 'Çay Molası' },
+                { baslangic: [20, 0], bitis: [20, 30], tip: 'Yemek Molası' },
+                { baslangic: [22, 30], bitis: [22, 40], tip: 'Çay Molası' }
+            ],
+            3: [ // 24:00-08:00 (gece vardiyası)
+                { baslangic: [2, 0], bitis: [2, 10], tip: 'Çay Molası' },
+                { baslangic: [4, 0], bitis: [4, 30], tip: 'Yemek Molası' },
+                { baslangic: [6, 30], bitis: [6, 40], tip: 'Çay Molası' }
+            ]
+        };
+        
+        function setVardiya(vardiyaNo) {
+            secilenVardiya = vardiyaNo;
+            document.querySelectorAll('.vardiya-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index + 1 === vardiyaNo);
+            });
+            hesapla();
+        }
+        
+        function getCurrentVardiya() {
+            const now = new Date();
+            const hour = now.getHours();
+            
+            if (hour >= 8 && hour < 16) return 1;
+            if (hour >= 16) return 2;
+            if (hour >= 0 && hour < 8) return 3;
+            return 1;
+        }
+        
+        function molaDaMi() {
+            const now = new Date();
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            
+            const molalar = molaSaatleri[secilenVardiya];
+            
+            for (let mola of molalar) {
+                const molaBaslangic = mola.baslangic[0] * 60 + mola.baslangic[1];
+                const molaBitis = mola.bitis[0] * 60 + mola.bitis[1];
+                const simdi = hour * 60 + minute;
+                
+                // Gece vardiyası için özel kontrol (24:00-08:00)
+                if (secilenVardiya === 3) {
+                    if (hour >= 0 && hour < 8) { // Sabah 00:00-08:00 arasında
+                        if (simdi >= molaBaslangic && simdi <= molaBitis) {
+                            return { tip: mola.tip, kalan: molaBitis - simdi };
+                        }
+                    }
+                } else {
+                    if (simdi >= molaBaslangic && simdi <= molaBitis) {
+                        return { tip: mola.tip, kalan: molaBitis - simdi };
+                    }
+                }
+            }
+            return null;
+        }
+        
+        function getVardiyaGecenNetSure() {
+            const now = new Date();
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            
+            let vardiyaBaslangicSaat;
+            let gecenToplamDakika = 0;
+            
+            switch(secilenVardiya) {
+                case 1: // 08:00-16:00
+                    if (hour >= 8 && hour < 16) {
+                        gecenToplamDakika = (hour - 8) * 60 + minute;
+                    } else if (hour >= 16) {
+                        gecenToplamDakika = 8 * 60; // Vardiya bitti
+                    }
+                    break;
+                case 2: // 16:00-24:00
+                    if (hour >= 16) {
+                        gecenToplamDakika = (hour - 16) * 60 + minute;
+                    } else if (hour < 8) {
+                        gecenToplamDakika = 8 * 60; // Vardiya bitti
+                    }
+                    break;
+                case 3: // 24:00-08:00
+                    if (hour >= 0 && hour < 8) {
+                        gecenToplamDakika = hour * 60 + minute;
+                    } else if (hour >= 8) {
+                        gecenToplamDakika = 8 * 60; // Vardiya bitti
+                    }
+                    break;
+            }
+            
+            // Geçen toplam süreyi 8 saat (480 dk) ile sınırla
+            gecenToplamDakika = Math.min(gecenToplamDakika, 480);
+            
+            // Geçmiş molaları çıkar
+            let gecmisMolalar = 0;
+            const molalar = molaSaatleri[secilenVardiya];
+            const simdi = hour * 60 + minute;
+            
+            for (let mola of molalar) {
+                const molaBitis = mola.bitis[0] * 60 + mola.bitis[1];
+                const molaSuresi = (mola.bitis[0] * 60 + mola.bitis[1]) - (mola.baslangic[0] * 60 + mola.baslangic[1]);
+                
+                // Gece vardiyası için özel kontrol
+                if (secilenVardiya === 3) {
+                    if (hour >= 0 && hour < 8 && simdi > molaBitis) {
+                        gecmisMolalar += molaSuresi;
+                    }
+                } else {
+                    if (simdi > molaBitis) {
+                        gecmisMolalar += molaSuresi;
+                    }
+                }
+            }
+            
+            const netGecenSure = Math.max(0, gecenToplamDakika - gecmisMolalar);
+            return Math.min(netGecenSure, netCalisma);
+        }
+        
+        function dakikaToSaatDakika(dakika) {
+            const saat = Math.floor(dakika / 60);
+            const kalanDakika = Math.round(dakika % 60);
+            if (saat > 0) {
+                return `${saat}s ${kalanDakika}dk`;
+            } else {
+                return `${kalanDakika}dk`;
+            }
+        }
+        
+        function hesapla() {
+            const uretilenAdet = parseInt(document.getElementById('uretilen').value) || 0;
+            const gecenNetSure = getVardiyaGecenNetSure();
+            const kalanNetSure = netCalisma - gecenNetSure;
+            
+            // O ana kadar olması gereken üretim
+            const olmasiGereken = Math.round((hedefTempo * gecenNetSure) / netCalisma);
+            
+            // Fark hesaplama
+            const fark = uretilenAdet - olmasiGereken;
+            
+            // Kalan üretim için gerekli tempo
+            const kalanUretim = hedefTempo - uretilenAdet;
+            const gerekliTempo = kalanNetSure > 0 ? (kalanUretim / kalanNetSure).toFixed(1) : 0;
+            
+            // Duruş süresi hesaplama
+            const durusSuresiDiv = document.getElementById('durusSuresi');
+            const durusAlert = document.getElementById('durusAlert');
+            const durusBaslik = document.getElementById('durusBaslik');
+            const durusValue = document.getElementById('durusValue');
+            
+            if (fark !== 0) {
+                const durusSuresi = Math.abs(fark) / tempoPerDakika; // Dakika cinsinden
+                const durusSuresiStr = dakikaToSaatDakika(durusSuresi);
+                
+                durusSuresiDiv.style.display = 'block';
+                
+                if (fark > 0) {
+                    // ÖNDE - Duruş yapabilir
+                    durusBaslik.innerHTML = '⏸️ Yapılabilir Duruş Süresi';
+                    durusValue.textContent = durusSuresiStr;
+                    
+                    if (durusSuresi >= kalanNetSure * 0.8) { // Kalan sürenin %80'i kadar duruş
+                        durusAlert.className = 'durus-alert show critical';
+                        durusAlert.innerHTML = `🚨 DİKKAT: ${durusSuresiStr} duruş yapabilirsiniz, ancak bu çok uzun!`;
+                    } else if (durusSuresi >= 60) { // 1 saatten fazla
+                        durusAlert.className = 'durus-alert show';
+                        durusAlert.innerHTML = `⏸️ ${durusSuresiStr} duruş yapabilirsiniz (1 saatten fazla)`;
+                    } else if (durusSuresi >= 30) { // 30 dakikadan fazla
+                        durusAlert.className = 'durus-alert show';
+                        durusAlert.innerHTML = `⏸️ ${durusSuresiStr} duruş yapabilirsiniz`;
+                    } else {
+                        durusAlert.className = 'durus-alert';
+                    }
+                    
+                } else {
+                    // GERİDE - Duruş yaşanmış
+                    durusBaslik.innerHTML = '⏸️ Yaşanan Duruş Süresi';
+                    durusValue.textContent = durusSuresiStr;
+                    
+                    durusAlert.className = 'durus-alert show behind';
+                    durusAlert.innerHTML = `⚠️ ${durusSuresiStr} duruş yaşanmıştır (${Math.abs(fark)} adet eksiklik)`;
+                }
+            } else {
+                durusSuresiDiv.style.display = 'none';
+                durusAlert.className = 'durus-alert';
+            }
+            
+            // Mola kontrolü
+            const molaKontrol = molaDaMi();
+            const molaStatus = document.getElementById('molaStatus');
+            
+            if (molaKontrol) {
+                molaStatus.style.display = 'block';
+                molaStatus.className = 'mola-status active';
+                molaStatus.innerHTML = `🔄 ${molaKontrol.tip.toUpperCase()} - ${molaKontrol.kalan} dk kaldı`;
+            } else {
+                molaStatus.style.display = 'none';
+            }
+            
+            // Progress bar
+            const progress = (uretilenAdet / hedefTempo) * 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = Math.min(progress, 100) + '%';
+            progressBar.textContent = Math.round(progress) + '%';
+            
+            if (progress >= 100) {
+                progressBar.style.background = '#4CAF50';
+            } else if (progress >= 75) {
+                progressBar.style.background = '#2196F3';
+            } else if (progress >= 50) {
+                progressBar.style.background = '#FF9800';
+            } else {
+                progressBar.style.background = '#f44336';
+            }
+            
+            // Durum mesajı
+            const statusDiv = document.getElementById('status');
+            if (uretilenAdet === 0) {
+                statusDiv.textContent = 'Veri Giriniz';
+                statusDiv.className = 'status';
+            } else if (fark > 0) {
+                statusDiv.textContent = `${fark} ADET ÖNDE`;
+                statusDiv.className = 'status ahead';
+            } else if (fark < 0) {
+                statusDiv.textContent = `${Math.abs(fark)} ADET GERİDE`;
+                statusDiv.className = 'status behind';
+            } else {
+                statusDiv.textContent = 'HEDEFTE';
+                statusDiv.className = 'status ontrack';
+            }
+            
+            // Tempo uyarısı
+            const tempoAlert = document.getElementById('tempoAlert');
+            if (kalanNetSure > 0 && gerekliTempo > 6) {
+                tempoAlert.style.display = 'block';
+                tempoAlert.className = 'tempo-alert high';
+                tempoAlert.textContent = `⚠️ Yüksek tempo gerekli: ${gerekliTempo} adet/dk (Normal: 4.65)`;
+            } else if (kalanNetSure > 0 && gerekliTempo > 5) {
+                tempoAlert.style.display = 'block';
+                tempoAlert.className = 'tempo-alert';
+                tempoAlert.textContent = `⚡ Temponu artırman gerekiyor: ${gerekliTempo} adet/dk`;
+            } else {
+                tempoAlert.style.display = 'none';
+            }
+            
+            // Detayları güncelle
+            document.getElementById('olmasi').textContent = olmasiGereken;
+            document.getElementById('fark').textContent = fark > 0 ? `+${fark}` : fark;
+            document.getElementById('kalanSure').textContent = kalanNetSure + ' dk';
+            document.getElementById('gerekliTempo').textContent = gerekliTempo + '/dk';
+            
+            // Zaman göstergesi
+            const now = new Date();
+            document.getElementById('currentTime').textContent = 
+                `⏰ ${now.toLocaleTimeString('tr-TR')} - Vardiya ${secilenVardiya}`;
+        }
+        
+        // Sayfa yüklendiğinde
+        window.onload = function() {
+            setVardiya(getCurrentVardiya());
+            // Her 30 saniyede bir otomatik güncelleme
+            setInterval(hesapla, 30000);
+        };
+    </script>
+</body>
+</html>
